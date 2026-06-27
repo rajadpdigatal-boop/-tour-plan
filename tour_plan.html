@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tour Planning App</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f2f2f2;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.search{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+input{
+    flex:1;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:16px;
+}
+
+button{
+    background:#007bff;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.card{
+    background:#fafafa;
+    margin-bottom:15px;
+    padding:15px;
+    border-radius:10px;
+    border-left:5px solid #007bff;
+}
+
+ul{
+    padding-left:20px;
+}
+
+.hidden{
+    display:none;
+}
+
+.error{
+    color:red;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🌍 Tour Planning App</h1>
+
+<div class="search">
+    <input
+        type="text"
+        id="place"
+        placeholder="Enter place (Goa, Dubai, Thailand, Vietnam)">
+    <button onclick="searchTour()">Search</button>
+</div>
+
+<div id="error" class="error"></div>
+
+<div id="result" class="hidden">
+
+<div class="card">
+<h2 id="title"></h2>
+</div>
+
+<div class="card">
+<h3>📅 Best Season</h3>
+<p id="season"></p>
+</div>
+
+<div class="card">
+<h3>🕒 Best Time</h3>
+<p id="time"></p>
+</div>
+
+<div class="card">
+<h3>💰 Total Budget</h3>
+<p id="budget"></p>
+</div>
+
+<div class="card">
+<h3>🍽 Famous Food</h3>
+<ul id="food"></ul>
+</div>
+
+<div class="card">
+<h3>📍 Best Places</h3>
+<ul id="places"></ul>
+</div>
+
+<div class="card">
+<h3>🎉 Fun Activities</h3>
+<ul id="activities"></ul>
+</div>
+
+<div class="card">
+<h3>🏨 Hotels</h3>
+<ul id="hotels"></ul>
+</div>
+
+<div class="card">
+<h3>🚕 Transport</h3>
+<ul id="transport"></ul>
+</div>
+
+<div class="card">
+<h3>🗓 Suggested Trip</h3>
+<p id="trip"></p>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const tours = {
+
+goa:{
+season:"October - March",
+time:"Winter Season",
+budget:"₹5,000 - ₹15,000",
+
+food:[
+"Fish Curry - ₹250",
+"Vindaloo - ₹300",
+"Bebinca - ₹100"
+],
+
+places:[
+"Baga Beach - Free",
+"Calangute Beach - Free",
+"Fort Aguada - ₹50",
+"Dudhsagar Falls - ₹400"
+],
+
+activities:[
+"Parasailing - ₹1200",
+"Scuba Diving - ₹500",
+"Boat Cruise - ₹800",
+"Nightlife - ₹300"
+],
+
+hotels:[
+"Budget Hotel - ₹800/night",
+"3-Star Hotel - ₹2500/night",
+"Luxury Hotel - ₹8000/night"
+],
+
+transport:[
+"Bus - ₹50",
+"Taxi - ₹300",
+"Bike Rental - ₹500/day"
+],
+
+trip:"3-5 Days"
+},
+
+dubai:{
+season:"November - March",
+time:"Winter",
+budget:"₹40,000 - ₹100,000",
+
+food:[
+"Shawarma - ₹150",
+"Machboos - ₹400",
+"Luqaimat - ₹200"
+],
+
+places:[
+"Burj Khalifa - ₹3500",
+"Dubai Mall - Free",
+"Palm Jumeirah - Free",
+"Dubai Marina - Free"
+],
+
+activities:[
+"Desert Safari - ₹4000",
+"Skydiving - ₹45000",
+"Cruise - ₹3000",
+"Shopping - ₹5000"
+],
+
+hotels:[
+"Budget Hotel - ₹4000/night",
+"4-Star Hotel - ₹10000/night",
+"Luxury Hotel - ₹30000/night"
+],
+
+transport:[
+"Metro - ₹100",
+"Taxi - ₹700",
+"Car Rental - ₹4000/day"
+],
+
+trip:"5-7 Days"
+},
+
+thailand:{
+season:"November - February",
+time:"Cool Season",
+budget:"₹20,000 - ₹60,000",
+
+food:[
+"Pad Thai - ₹200",
+"Tom Yum - ₹250",
+"Mango Sticky Rice - ₹150"
+],
+
+places:[
+"Bangkok - Free",
+"Phuket Beach - Free",
+"Pattaya - Free",
+"Chiang Mai Temple - ₹300"
+],
+
+activities:[
+"Island Tour - ₹2500",
+"Beach Party - ₹1000",
+"Temple Tour - ₹500",
+"Shopping - ₹2000"
+],
+
+hotels:[
+"Budget Hotel - ₹1000/night",
+"3-Star Hotel - ₹3000/night",
+"Luxury Hotel - ₹10000/night"
+],
+
+transport:[
+"Bus - ₹100",
+"Taxi - ₹400",
+"Scooter Rent - ₹700/day"
+],
+
+trip:"5-7 Days"
+},
+
+vietnam:{
+season:"November - April",
+time:"Dry Season",
+budget:"₹25,000 - ₹70,000",
+
+food:[
+"Pho - ₹150",
+"Banh Mi - ₹100",
+"Spring Roll - ₹120"
+],
+
+places:[
+"Hanoi - Free",
+"Halong Bay - ₹3000",
+"Da Nang - Free",
+"Ho Chi Minh City - Free"
+],
+
+activities:[
+"Cruise - ₹4000",
+"Food Tour - ₹1500",
+"Beach Tour - ₹2000",
+"Sightseeing - ₹1000"
+],
+
+hotels:[
+"Budget Hotel - ₹800/night",
+"3-Star Hotel - ₹2500/night",
+"Luxury Hotel - ₹9000/night"
+],
+
+transport:[
+"Bus - ₹50",
+"Taxi - ₹300",
+"Bike Rent - ₹400/day"
+],
+
+trip:"5-8 Days"
+}
+
+};
+
+function makeList(id,data){
+    let html="";
+    data.forEach(x=>{
+        html+="<li>"+x+"</li>";
+    });
+    document.getElementById(id).innerHTML=html;
+}
+
+function searchTour(){
+
+    const place=
+    document.getElementById("place")
+    .value
+    .toLowerCase()
+    .trim();
+
+    if(tours[place]){
+
+        const d=tours[place];
+
+        document.getElementById("title")
+        .innerHTML=
+        place.charAt(0).toUpperCase()
+        +place.slice(1);
+
+        document.getElementById("season")
+        .innerHTML=d.season;
+
+        document.getElementById("time")
+        .innerHTML=d.time;
+
+        document.getElementById("budget")
+        .innerHTML=d.budget;
+
+        document.getElementById("trip")
+        .innerHTML=d.trip;
+
+        makeList("food",d.food);
+        makeList("places",d.places);
+        makeList("activities",d.activities);
+        makeList("hotels",d.hotels);
+        makeList("transport",d.transport);
+
+        document.getElementById("result")
+        .classList.remove("hidden");
+
+        document.getElementById("error")
+        .innerHTML="";
+
+    }else{
+
+        document.getElementById("result")
+        .classList.add("hidden");
+
+        document.getElementById("error")
+        .innerHTML=
+        "Place not found. Try Goa, Dubai, Thailand, Vietnam.";
+    }
+}
+
+</script>
+
+</body>
+</html>
